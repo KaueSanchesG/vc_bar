@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bar da Casa — Cardápio de Drinks</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================= */
+    :root {
+      --bg: #0d0f14;
+      --bg-elevated: #12151d;
+      --card: #161922;
+      --card-hover: #1c202c;
+      --border: #262b38;
+      --border-strong: #343b4d;
+      --text: #f3f4f6;
+      --text-secondary: #c7cdd8;
+      --muted: #8b93a7;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-border: rgba(245, 158, 11, 0.38);
+      --mint: #34d399;
+      --mint-soft: rgba(52, 211, 153, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       CABEÇALHO FIXO (STICKY HEADER)
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(13, 15, 20, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-bartender {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--card);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .btn-bartender:hover {
+      background: var(--accent-soft);
+    }
+
+    .btn-bartender:active {
+      transform: scale(0.97);
+    }
+
+    .btn-bartender.active {
+      background: var(--accent);
+      color: #0d0f14;
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-bartender svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       FAIXA DISCRETA DE AVISO DE IMAGENS ILUSTRATIVAS
+       ========================================================================= */
+    .notice-bar {
+      background: var(--bg-elevated);
+      border-bottom: 1px solid rgba(38, 43, 56, 0.7);
+    }
+
+    .notice-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .notice-inner svg {
+      width: 14px;
+      height: 14px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       BANNER DO MODO BARTENDER (COM DICA RECOLHÍVEL)
+       ========================================================================= */
+    .bartender-banner {
+      display: none;
+      background: linear-gradient(
+        90deg,
+        rgba(245, 158, 11, 0.14) 0%,
+        rgba(22, 25, 34, 0.96) 55%,
+        rgba(52, 211, 153, 0.1) 100%
+      );
+      border-bottom: 1px solid var(--accent-border);
+    }
+
+    body.bartender-mode .bartender-banner {
+      display: block;
+    }
+
+    .bartender-banner-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .bartender-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bartender-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bartender-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bartender-icon-box svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .bartender-status-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .bartender-status-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-tip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .btn-tip-toggle:hover {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .btn-tip-toggle svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-tip-toggle[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .prep-tip-content {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(13, 15, 20, 0.72);
+      border-left: 3px solid var(--accent);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .prep-tip-content.open {
+      display: block;
+    }
+
+    .prep-tip-content strong {
+      color: var(--accent);
+    }
+
+    /* =========================================================================
+       CONTEÚDO PRINCIPAL, BUSCA E FILTROS
+       ========================================================================= */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .search-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 42px 12px 42px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
+    .btn-clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--border);
+      color: var(--text);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-clear-search.visible {
+      display: inline-flex;
+    }
+
+    .btn-clear-search svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .filters-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .filters-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--border-strong);
+      color: #ffffff;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d0f14;
+      font-weight: 700;
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       GRID RESPONSIVO DE DRINKS (1 col mobile / 2 tablet / 3 desktop)
+       ========================================================================= */
+    .drinks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .drinks-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .search-wrapper {
+        max-width: 300px;
+        order: 2;
+      }
+
+      .filters-row {
+        order: 1;
+        flex: 1;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .drinks-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+
+      body.bartender-mode .drinks-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* =========================================================================
+       CARD DO DRINK
+       ========================================================================= */
+    .drink-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+    }
+
+    .drink-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .drink-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .drink-card.sold-out {
+      opacity: 0.56;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .drink-card.sold-out:hover {
+      opacity: 0.72;
+    }
+
+    .card-media {
+      position: relative;
+      height: 185px;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-media-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .card-media-fallback svg {
+      width: 36px;
+      height: 36px;
+      opacity: 0.85;
+    }
+
+    .card-media-fallback span {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.9rem;
+    }
+
+    .card-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .drink-card:hover .card-photo {
+      transform: scale(1.04);
+    }
+
+    .drink-card.sold-out .card-photo {
+      filter: grayscale(65%);
+    }
+
+    .card-media-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(13, 15, 20, 0.78) 0%,
+        rgba(13, 15, 20, 0.12) 48%,
+        rgba(13, 15, 20, 0.28) 100%
+      );
+      pointer-events: none;
+    }
+
+    .card-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .badge-category {
+      background: rgba(13, 15, 20, 0.72);
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .badge-limited {
+      background: var(--accent);
+      color: #0d0f14;
+      box-shadow: 0 2px 12px rgba(245, 158, 11, 0.45);
+    }
+
+    .badge-soldout {
+      background: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(239, 68, 68, 0.45);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .spirit-tag {
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+    }
+
+    .spirit-tag.spirit-rum {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .spirit-tag.spirit-vodka {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .spirit-tag.spirit-gin {
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+
+    .card-ingredients {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .card-footer-hint {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    body.bartender-mode .card-footer-hint {
+      display: none;
+    }
+
+    /* =========================================================================
+       ÁREA EXPANDIDA DO MODO BARTENDER DENTRO DO CARD
+       ========================================================================= */
+    .bartender-section {
+      display: none;
+      margin-top: 6px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    body.bartender-mode .bartender-section {
+      display: flex;
+    }
+
+    .recipe-block-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .recipe-block-title.measures-title {
+      color: var(--mint);
+    }
+
+    .measures-list {
+      list-style: none;
+      background: rgba(13, 15, 20, 0.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .measures-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .measures-list li::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mint);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.5;
+    }
+
+    .step-number {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .btn-soldout {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: var(--danger-soft);
+      color: #fca5a5;
+      font-size: 0.83rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-soldout:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-soldout.is-soldout {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: var(--mint-soft);
+      color: #6ee7b7;
+    }
+
+    .btn-soldout.is-soldout:hover {
+      background: rgba(52, 211, 153, 0.24);
+    }
+
+    .btn-soldout:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================================================
+       ESTADO VAZIO (NENHUM RESULTADO)
+       ========================================================================= */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .empty-state h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .btn-reset {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #0d0f14;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       MODAL (BOTTOM-SHEET NO MOBILE, CENTRALIZADO NO DESKTOP)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 7, 10, 0.8);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      box-shadow: var(--shadow-modal);
+      position: relative;
+      animation: modalSlideUp 0.22s ease-out;
+    }
+
+    @media (min-width: 640px) {
+      .modal-dialog {
+        border-radius: var(--radius-lg);
+      }
+    }
+
+    @keyframes modalSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(13, 15, 20, 0.72);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-close-btn:hover {
+      background: rgba(13, 15, 20, 0.92);
+    }
+
+    .modal-media {
+      position: relative;
+      height: 230px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .modal-photo-caption {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      z-index: 3;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(13, 15, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .modal-info-box {
+      background: rgba(13, 15, 20, 0.6);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .modal-info-box p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .modal-illustrative-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-availability {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--mint);
+    }
+
+    .modal-availability.out {
+      color: #f87171;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .btn-modal-done {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .btn-modal-done:hover {
+      background: var(--border);
+    }
+
+    /* =========================================================================
+       RODAPÉ E TOAST
+       ========================================================================= */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .site-footer p + p {
+      margin-top: 4px;
+      color: #6b7280;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 60;
+      background: #1f2433;
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Cabeçalho Fixo -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-eyebrow">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Bar da Casa</span>
+        </div>
+        <h1 class="brand-title">Cardápio de Drinks</h1>
+        <p class="brand-subtitle" id="headerSubtitle">Escolha o seu e peça no bar</p>
+      </div>
+
+      <button
+        type="button"
+        id="bartenderToggleBtn"
+        class="btn-bartender"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 22h8" />
+          <path d="M12 11v11" />
+          <path d="m19 3-7 8-7-8Z" />
+        </svg>
+        <span id="bartenderBtnText">Bartender</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Aviso Discreto de Imagens Ilustrativas -->
+  <div class="notice-bar">
+    <div class="notice-inner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="16" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12.01" y2="8" />
+      </svg>
+      <span>Imagens meramente ilustrativas.</span>
+    </div>
+  </div>
+
+  <!-- Banner do Modo Bartender com Dica de Organização Recolhível -->
+  <section class="bartender-banner" aria-label="Painel do Bartender">
+    <div class="bartender-banner-inner">
+      <div class="bartender-banner-top">
+        <div class="bartender-status">
+          <div class="bartender-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+          </div>
+          <div>
+            <div class="bartender-status-title">Modo Bartender Ativo</div>
+            <div class="bartender-status-sub">Medidas exatas, passo a passo e controle de estoque liberados.</div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="prepTipToggleBtn"
+          class="btn-tip-toggle"
+          aria-expanded="false"
+          aria-controls="prepTipContent"
+        >
+          <span id="prepTipBtnLabel">Ver dica de organização</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="prepTipContent" class="prep-tip-content">
+        <strong>Dica de organização:</strong> deixe o suco de limão taiti e o suco de laranja bahia já espremidos em garrafinhas na geladeira antes dos convidados chegarem.
+      </div>
+    </div>
+  </section>
+
+  <!-- Conteúdo Principal -->
+  <main class="main-container">
+    <!-- Busca e Filtros -->
+    <section class="controls" aria-label="Busca e filtros do cardápio">
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Buscar por drink ou ingrediente..."
+          autocomplete="off"
+        />
+        <button
+          type="button"
+          id="clearSearchBtn"
+          class="btn-clear-search"
+          aria-label="Limpar busca"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="filters-row" id="filterChips" role="tablist" aria-label="Filtrar drinks">
+        <!-- Renderizado via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Contador de Resultados -->
+    <div class="meta-bar">
+      <span id="resultsCount">8 drinks no cardápio</span>
+      <span id="modeHint">Toque em um drink para ver detalhes</span>
+    </div>
+
+    <!-- Grid de Cards -->
+    <section class="drinks-grid" id="drinksGrid" aria-live="polite">
+      <!-- Renderizado via JavaScript -->
+    </section>
+
+    <!-- Estado Vazio -->
+    <div class="empty-state" id="emptyState">
+      <h3>Nenhum drink encontrado</h3>
+      <p>Tente outro filtro ou limpe a busca para ver todas as opções disponíveis.</p>
+      <button type="button" id="resetFiltersBtn" class="btn-reset">
+        Mostrar todos os drinks
+      </button>
+    </div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="site-footer">
+    <p>Imagens meramente ilustrativas.</p>
+    <p>Bar da Casa &bull; Beba com moderação</p>
+  </footer>
+
+  <!-- Modal de Detalhes do Drink -->
+  <div
+    class="modal-backdrop"
+    id="drinkModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-dialog" id="modalDialog">
+      <button
+        type="button"
+        class="modal-close-btn"
+        id="modalCloseTopBtn"
+        aria-label="Fechar janela"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div id="modalBodyMount">
+        <!-- Preenchido dinamicamente ao clicar em um drink -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * DADOS DOS DRINKS (FÁCIL DE EDITAR)
+     * Altere nomes, fotos, ingredientes, medidas ou passos diretamente aqui.
+     * =========================================================================
+     */
+    const DRINKS = [
+      {
+        id: "mojito",
+        nome: "Mojito",
+        categoria: "Refrescantes",
+        destilado: "Rum",
+        limitado: false,
+        foto: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=900&q=80",
+        fallbackGradiente: "linear-gradient(135deg, #134e4a 0%, #0f2926 100%)",
+        ingredientes: "Rum, limão taiti, hortelã, xarope de açúcar, água com gás e gelo em cubos.",
+        medidas: [
+          "50 ml de rum",
+          "25 ml de suco de limão taiti",
+          "20 ml de xarope de açúcar",
+          "8 a 10 folhas de hortelã",
+          "Água com gás e gelo em cubos"
+        ],
+        passoAPasso: [
+          "Coloque as folhas de hortelã no fundo de um copo longo com o xarope de açúcar e o suco de limão.",
+          "Pressione levemente a hortelã (sem triturar, só para soltar o aroma).",
+          "Encha o copo com gelo em cubos e adicione o rum.",
+          "Complete com água com gás e misture suavemente de baixo para cima."
+        ]
+      },
+      {
+        id: "daiquiri",
+        nome: "Daiquiri (Clássico ou Morango)",
+        categoria: "Refrescantes",
+        destilado: "Rum",
+        limitado: false,
+        foto: "https://images.unsplash.com/photo-1587223962930-cb7f31384c19?auto=format&fit=crop&w=900&q=80",
+        fallbackGradiente: "linear-gradient(135deg, #881337 0%, #3b0a1a 100%)",
+        ingredientes: "Rum, limão taiti, xarope de açúcar, gelo em cubos e morango opcional.",
+        medidas: [
+          "50 ml de rum",
+          "25 ml de suco de limão taiti",
+          "20 ml de xarope de açúcar",
+          "Gelo em cubos",
+          "Opcional: 3 morangos"
+        ],
+        passoAPasso: [
+          "Se for fazer de morango, macere os morangos direto na coqueteleira.",
+          "Adicione o rum, o suco de limão, o xarope de açúcar e bastante gelo.",
+          "Bata vigorosamente na coqueteleira por uns 15 segundos até gelar bem.",
+          "Coe para uma taça ou copo baixo (sem gelo no clássico, ou com gelo novo se preferir)."
+        ]
+      },
+      {
+        id: "gin-fizz",
+        nome: "Gin Fizz",
+        categoria: "Refrescantes",
+        destilado: "Gin",
+        limitado: true,
+        foto: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=900&q=80",
+        fallbackGradiente: "linear-gradient(135deg, #1e3a5f 0%, #101d30 100%)",
+        ingredientes: "Gin, limão taiti, xarope de açúcar, água com gás e gelo em cubos.",
+        medidas: [
+          "40 a 50 ml de gin",
+          "25 ml de suco de limão taiti",
+          "20 ml de xarope de açúcar",
+          "Água com gás e gelo em cubos"
+        ],
+        passoAPasso: [
+          "Coloque o gin, o suco de limão, o xarope de açúcar e gelo na coqueteleira.",
+          "Bata bem até ficar bem gelado.",
+          "Coe para um copo longo com gelo novo.",
+          "Complete com água com gás e decore com uma rodela de limão ou um ramo de hortelã."
+        ]
+      },
+      {
+        id: "caipiroska",
+        nome: "Caipiroska (Kiwi, Morango, Abacaxi ou Limão)",
+        categoria: "Refrescantes",
+        destilado: "Vodka",
+        limitado: false,
+        foto: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=80",
+        fallbackGradiente: "linear-gradient(135deg, #365314 0%, #1a2b0a 100%)",
+        ingredientes: "Vodka, xarope de açúcar, fruta à escolha (kiwi, morango, abacaxi ou limão taiti), hortelã opcional e gelo em cubos.",
+        medidas: [
+          "50 ml de vodka",
+          "20 a 30 ml de xarope de açúcar",
+          "Fruta escolhida (4 morangos, 1 kiwi picado, 3 cubos de abacaxi ou 1 limão em cubos)",
+          "Gelo em cubos"
+        ],
+        passoAPasso: [
+          "Coloque a fruta e o xarope de açúcar na coqueteleira (ou direto no copo) e macere bem.",
+          "Adicione a vodka e encha de gelo.",
+          "Se estiver na coqueteleira, bata rápido (5 a 10 segundos) só para misturar e gelar, e despeje tudo no copo.",
+          "Dica: a combinação morango + hortelã ou abacaxi + hortelã fica excelente."
+        ]
+      },
+      {
+        id: "pina-colada",
+        nome: "Piña Colada",
+        categoria: "Tropicais & Cremosos",
+        destilado: "Rum",
+        limitado: false,
+        foto: "https://images.unsplash.com/photo-1546171753-97d7676e4602?auto=format&fit=crop&w=900&q=80",
+        fallbackGradiente: "linear-gradient(135deg, #92400e 0%, #3d1d07 100%)",
+        ingredientes: "Rum, abacaxi, leite de coco, leite condensado e gelo em cubos.",
+        medidas: [
+          "50 ml de rum",
+          "4 cubos grandes de abacaxi",
+          "50 ml de leite de coco",
+          "20 a 30 ml de leite condensado",
+          "Gelo em cubos"
+        ],
+        passoAPasso: [
+          "Macere bem os cubos de abacaxi dentro da coqueteleira até extrair bastante suco.",
+          "Adicione o rum, o leite de coco, o leite condensado e bastante gelo.",
+          "Bata com força por 15 a 20 segundos para emulsionar bem o leite de coco.",
+          "Coe (de preferência com uma peneira fina para segurar os fiapos do abacaxi) para um copo com gelo novo."
+        ]
+      },
+      {
+        id: "batida-cremosa",
+        nome: "Batida Cremosa (Morango ou Abacaxi)",
+        categoria: "Tropicais & Cremosos",
+        destilado: "Vodka",
+        limitado: false,
+        foto: "https://images.unsplash.com/photo-1560508179-b2c9a3f8e92b?auto=format&fit=crop&w=900&q=80",
+        fallbackGradiente: "linear-gradient(135deg, #831843 0%, #3b0a20 100%)",
+        ingredientes: "Vodka, morango ou abacaxi, leite condensado e gelo em cubos.",
+        medidas: [
+          "50 ml de vodka",
+          "4 a 5 morangos (ou 4 cubos de abacaxi)",
+          "30 ml de leite condensado",
+          "Gelo em cubos"
+        ],
+        passoAPasso: [
+          "Macere bem a fruta no fundo da coqueteleira.",
+          "Junte a vodka, o leite condensado e bastante gelo.",
+          "Bata vigorosamente na coqueteleira por uns 15 segundos.",
+          "Sirva em um copo baixo com gelo (pode coar ou servir com os pedacinhos da fruta)."
+        ]
+      },
+      {
+        id: "laranja-fizz",
+        nome: "Laranja Fizz",
+        categoria: "Cítricos",
+        destilado: "Vodka",
+        limitado: false,
+        foto: "https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=900&q=80",
+        fallbackGradiente: "linear-gradient(135deg, #9a3412 0%, #431407 100%)",
+        ingredientes: "Vodka, suco de laranja bahia, limão taiti, xarope de açúcar, água com gás e gelo em cubos.",
+        medidas: [
+          "50 ml de vodka",
+          "Suco de 1 laranja bahia",
+          "10 ml de suco de limão taiti",
+          "10 ml de xarope de açúcar",
+          "Água com gás e gelo em cubos"
+        ],
+        passoAPasso: [
+          "Esprema a laranja bahia e coloque o suco na coqueteleira com a vodka, o limão, o xarope e gelo.",
+          "Bata rápido para misturar e aerar o suco.",
+          "Coe para um copo longo com gelo e complete com um toque de água com gás para deixar mais leve."
+        ]
+      },
+      {
+        id: "vodka-sour",
+        nome: "Vodka Sour (Kiwi ou Laranja)",
+        categoria: "Cítricos",
+        destilado: "Vodka",
+        limitado: false,
+        foto: "https://images.unsplash.com/photo-1575023782549-62ca0d244b39?auto=format&fit=crop&w=900&q=80",
+        fallbackGradiente: "linear-gradient(135deg, #14532d 0%, #092615 100%)",
+        ingredientes: "Vodka, limão taiti, xarope de açúcar, kiwi ou laranja bahia e gelo em cubos.",
+        medidas: [
+          "50 ml de vodka",
+          "25 ml de suco de limão taiti",
+          "20 ml de xarope de açúcar",
+          "Meio kiwi (ou 30 ml de suco de laranja bahia)",
+          "Gelo em cubos"
+        ],
+        passoAPasso: [
+          "Se usar kiwi, macere na coqueteleira antes.",
+          "Adicione a vodka, o limão, o xarope e bastante gelo.",
+          "Bata bem na coqueteleira por 15 segundos e coe para um copo baixo com gelo."
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       CONFIGURAÇÃO E ESTADO DA APLICAÇÃO
+       ========================================================================= */
+    const STORAGE_KEY = "bar_da_casa_soldout_v2";
+    const FILTERS = [
+      "Todos",
+      "Refrescantes",
+      "Tropicais & Cremosos",
+      "Cítricos",
+      "Vodka",
+      "Rum",
+      "Gin"
+    ];
+
+    const state = {
+      bartenderMode: false,
+      activeFilter: "Todos",
+      searchQuery: "",
+      soldOutIds: loadSoldOutIds()
+    };
+
+    const dom = {
+      headerSubtitle: document.getElementById("headerSubtitle"),
+      bartenderToggleBtn: document.getElementById("bartenderToggleBtn"),
+      bartenderBtnText: document.getElementById("bartenderBtnText"),
+      prepTipToggleBtn: document.getElementById("prepTipToggleBtn"),
+      prepTipBtnLabel: document.getElementById("prepTipBtnLabel"),
+      prepTipContent: document.getElementById("prepTipContent"),
+      searchInput: document.getElementById("searchInput"),
+      clearSearchBtn: document.getElementById("clearSearchBtn"),
+      filterChips: document.getElementById("filterChips"),
+      resultsCount: document.getElementById("resultsCount"),
+      modeHint: document.getElementById("modeHint"),
+      drinksGrid: document.getElementById("drinksGrid"),
+      emptyState: document.getElementById("emptyState"),
+      resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+      drinkModal: document.getElementById("drinkModal"),
+      modalBodyMount: document.getElementById("modalBodyMount"),
+      modalCloseTopBtn: document.getElementById("modalCloseTopBtn"),
+      toast: document.getElementById("toast"),
+      toastText: document.getElementById("toastText")
+    };
+
+    let toastTimer = null;
+
+    /* =========================================================================
+       UTILITÁRIOS SEGUROS (STORAGE, ESCAPE HTML, NORMALIZAÇÃO, TOAST)
+       ========================================================================= */
+    function loadSoldOutIds() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return [];
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveSoldOutIds(ids) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+      } catch (err) {
+        // Ignora silenciosamente se o navegador bloquear localStorage
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeText(text) {
+      return String(text)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function getSpiritClass(destilado) {
+      const key = normalizeText(destilado);
+      if (key === "rum") return "spirit-rum";
+      if (key === "vodka") return "spirit-vodka";
+      if (key === "gin") return "spirit-gin";
+      return "";
+    }
+
+    function showToast(message) {
+      dom.toastText.textContent = message;
+      dom.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        dom.toast.classList.remove("show");
+      }, 2400);
+    }
+
+    /**
+     * Anexa listener de erro nas imagens recém-renderizadas.
+     * Caso a imagem falhe, ela é removida revelando o gradiente estilizado de fallback.
+     */
+    function attachImageFallbacks(container) {
+      const images = container.querySelectorAll("img.card-photo");
+      images.forEach(function (img) {
+        img.addEventListener("error", function () {
+          img.style.display = "none";
+        });
+      });
+    }
+
+    /* =========================================================================
+       RENDERIZAÇÃO DE FILTROS E CARDS
+       ========================================================================= */
+    function renderFilterChips() {
+      dom.filterChips.innerHTML = FILTERS.map(function (label) {
+        const isActive = state.activeFilter === label;
+        return (
+          '<button type="button" class="filter-chip' +
+          (isActive ? " active" : "") +
+          '" role="tab" aria-selected="' +
+          (isActive ? "true" : "false") +
+          '" data-filter="' +
+          escapeHtml(label) +
+          '">' +
+          escapeHtml(label) +
+          "</button>"
+        );
+      }).join("");
+    }
+
+    function getFilteredDrinks() {
+      const query = normalizeText(state.searchQuery.trim());
+
+      return DRINKS.filter(function (drink) {
+        const matchesFilter =
+          state.activeFilter === "Todos" ||
+          drink.categoria === state.activeFilter ||
+          drink.destilado === state.activeFilter;
+
+        if (!matchesFilter) return false;
+        if (!query) return true;
+
+        const haystack = normalizeText(
+          [
+            drink.nome,
+            drink.categoria,
+            drink.destilado,
+            drink.ingredientes,
+            drink.medidas.join(" ")
+          ].join(" ")
+        );
+
+        return haystack.indexOf(query) !== -1;
+      });
+    }
+
+    function buildCocktailIconSvg() {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M8 22h8" />' +
+        '<path d="M12 11v11" />' +
+        '<path d="m19 3-7 8-7-8Z" />' +
+        "</svg>"
+      );
+    }
+
+    function buildCardHtml(drink) {
+      const isSoldOut = state.soldOutIds.indexOf(drink.id) !== -1;
+      const spiritClass = getSpiritClass(drink.destilado);
+
+      let rightBadge = "";
+      if (isSoldOut) {
+        rightBadge = '<span class="badge badge-soldout">Esgotado</span>';
+      } else if (drink.limitado) {
+        rightBadge = '<span class="badge badge-limited">Edição Limitada</span>';
+      }
+
+      const measuresHtml = drink.medidas
+        .map(function (item) {
+          return "<li>" + escapeHtml(item) + "</li>";
+        })
+        .join("");
+
+      const stepsHtml = drink.passoAPasso
+        .map(function (step, index) {
+          return (
+            '<li><span class="step-number">' +
+            (index + 1) +
+            "</span><span>" +
+            escapeHtml(step) +
+            "</span></li>"
+          );
+        })
+        .join("");
+
+      return (
+        '<article class="drink-card' +
+        (isSoldOut ? " sold-out" : "") +
+        '" tabindex="0" role="button" data-drink-id="' +
+        escapeHtml(drink.id) +
+        '" aria-label="Ver detalhes de ' +
+        escapeHtml(drink.nome) +
+        '">' +
+        '  <div class="card-media" style="background: ' +
+        drink.fallbackGradiente +
+        ';">' +
+        '    <div class="card-media-fallback">' +
+        buildCocktailIconSvg() +
+        "      <span>" +
+        escapeHtml(drink.nome) +
+        "</span>" +
+        "    </div>" +
+        '    <img class="card-photo" src="' +
+        escapeHtml(drink.foto) +
+        '" alt="' +
+        escapeHtml(drink.nome) +
+        '" loading="lazy" />' +
+        '    <div class="card-media-scrim"></div>' +
+        '    <div class="card-badges">' +
+        '      <span class="badge badge-category">' +
+        escapeHtml(drink.categoria) +
+        "</span>" +
+        rightBadge +
+        "    </div>" +
+        "  </div>" +
+        '  <div class="card-body">' +
+        '    <div class="card-header-row">' +
+        '      <h2 class="card-title">' +
+        escapeHtml(drink.nome) +
+        "</h2>" +
+        '      <span class="spirit-tag ' +
+        spiritClass +
+        '">' +
+        escapeHtml(drink.destilado) +
+        "</span>" +
+        "    </div>" +
+        '    <p class="card-ingredients">' +
+        escapeHtml(drink.ingredientes) +
+        "</p>" +
+        '    <div class="card-footer-hint">' +
+        "      <span>Ver detalhes</span>" +
+        "      <span>&rarr;</span>" +
+        "    </div>" +
+        '    <div class="bartender-section">' +
+        "      <div>" +
+        '        <div class="recipe-block-title measures-title">Medidas</div>' +
+        '        <ul class="measures-list">' +
+        measuresHtml +
+        "</ul>" +
+        "      </div>" +
+        "      <div>" +
+        '        <div class="recipe-block-title">Passo a passo</div>' +
+        '        <ol class="steps-list">' +
+        stepsHtml +
+        "</ol>" +
+        "      </div>" +
+        '      <button type="button" class="btn-soldout' +
+        (isSoldOut ? " is-soldout" : "") +
+        '" data-toggle-soldout="' +
+        escapeHtml(drink.id) +
+        '">' +
+        (isSoldOut ? "Marcar como Disponível" : "Marcar como Esgotado") +
+        "</button>" +
+        "    </div>" +
+        "  </div>" +
+        "</article>"
+      );
+    }
+
+    function renderDrinks() {
+      const filtered = getFilteredDrinks();
+
+      dom.resultsCount.textContent =
+        filtered.length === 1
+          ? "1 drink encontrado"
+          : filtered.length + " drinks no cardápio";
+
+      dom.modeHint.textContent = state.bartenderMode
+        ? "Receitas completas ativas"
+        : "Toque em um drink para ver detalhes";
+
+      if (filtered.length === 0) {
+        dom.drinksGrid.innerHTML = "";
+        dom.emptyState.classList.add("visible");
+        return;
+      }
+
+      dom.emptyState.classList.remove("visible");
+      dom.drinksGrid.innerHTML = filtered.map(buildCardHtml).join("");
+      attachImageFallbacks(dom.drinksGrid);
+    }
+
+    /* =========================================================================
+       MODAL DE DETALHES
+       ========================================================================= */
+    function openDrinkModal(drinkId) {
+      const drink = DRINKS.find(function (item) {
+        return item.id === drinkId;
+      });
+      if (!drink) return;
+
+      const isSoldOut = state.soldOutIds.indexOf(drink.id) !== -1;
+      const spiritClass = getSpiritClass(drink.destilado);
+
+      let bartenderExtraHtml = "";
+      if (state.bartenderMode) {
+        const measuresHtml = drink.medidas
+          .map(function (item) {
+            return "<li>" + escapeHtml(item) + "</li>";
+          })
+          .join("");
+
+        const stepsHtml = drink.passoAPasso
+          .map(function (step, index) {
+            return (
+              '<li><span class="step-number">' +
+              (index + 1) +
+              "</span><span>" +
+              escapeHtml(step) +
+              "</span></li>"
+            );
+          })
+          .join("");
+
+        bartenderExtraHtml =
+          '<div>' +
+          '  <div class="recipe-block-title measures-title">Medidas</div>' +
+          '  <ul class="measures-list">' +
+          measuresHtml +
+          "</ul>" +
+          "</div>" +
+          "<div>" +
+          '  <div class="recipe-block-title">Passo a passo</div>' +
+          '  <ol class="steps-list">' +
+          stepsHtml +
+          "</ol>" +
+          "</div>";
+      }
+
+      dom.modalBodyMount.innerHTML =
+        '<div class="modal-media" style="background: ' +
+        drink.fallbackGradiente +
+        ';">' +
+        '  <div class="card-media-fallback">' +
+        buildCocktailIconSvg() +
+        "    <span>" +
+        escapeHtml(drink.nome) +
+        "</span>" +
+        "  </div>" +
+        '  <img class="card-photo" src="' +
+        escapeHtml(drink.foto) +
+        '" alt="' +
+        escapeHtml(drink.nome) +
+        '" />' +
+        '  <div class="card-media-scrim"></div>' +
+        '  <span class="modal-photo-caption">Imagem meramente ilustrativa</span>' +
+        "</div>" +
+        '<div class="modal-body">' +
+        '  <div class="modal-badges">' +
+        '    <span class="spirit-tag ' +
+        spiritClass +
+        '">' +
+        escapeHtml(drink.destilado) +
+        "</span>" +
+        '    <span class="badge badge-category">' +
+        escapeHtml(drink.categoria) +
+        "</span>" +
+        (drink.limitado
+          ? '<span class="badge badge-limited">Edição Limitada</span>'
+          : "") +
+        (isSoldOut
+          ? '<span class="badge badge-soldout">Esgotado</span>'
+          : "") +
+        "  </div>" +
+        '  <h2 class="modal-title" id="modalTitle">' +
+        escapeHtml(drink.nome) +
+        "</h2>" +
+        '  <div class="modal-info-box">' +
+        '    <div class="recipe-block-title">Ingredientes</div>' +
+        "    <p>" +
+        escapeHtml(drink.ingredientes) +
+        "</p>" +
+        "  </div>" +
+        bartenderExtraHtml +
+        '  <p class="modal-illustrative-note">Imagens meramente ilustrativas.</p>' +
+        '  <div class="modal-footer">' +
+        '    <span class="modal-availability' +
+        (isSoldOut ? " out" : "") +
+        '">' +
+        '      <span class="status-dot" aria-hidden="true"></span>' +
+        (isSoldOut ? "Esgotado no momento" : "Disponível no bar") +
+        "    </span>" +
+        '    <button type="button" class="btn-modal-done" data-close-modal="true">Fechar</button>' +
+        "  </div>" +
+        "</div>";
+
+      attachImageFallbacks(dom.modalBodyMount);
+      dom.drinkModal.classList.add("open");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeDrinkModal() {
+      dom.drinkModal.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    }
+
+    /* =========================================================================
+       AÇÕES E DELEGAÇÃO DE EVENTOS
+       ========================================================================= */
+    function toggleBartenderMode() {
+      state.bartenderMode = !state.bartenderMode;
+      document.body.classList.toggle("bartender-mode", state.bartenderMode);
+      dom.bartenderToggleBtn.classList.toggle("active", state.bartenderMode);
+      dom.bartenderToggleBtn.setAttribute(
+        "aria-pressed",
+        state.bartenderMode ? "true" : "false"
+      );
+      dom.bartenderBtnText.textContent = state.bartenderMode
+        ? "Sair do Bartender"
+        : "Bartender";
+      dom.headerSubtitle.textContent = state.bartenderMode
+        ? "Guia de preparo e controle de estoque"
+        : "Escolha o seu e peça no bar";
+
+      renderDrinks();
+      showToast(
+        state.bartenderMode
+          ? "Modo Bartender ativado"
+          : "Modo Convidado ativado"
+      );
+    }
+
+    function toggleSoldOut(drinkId) {
+      const drink = DRINKS.find(function (item) {
+        return item.id === drinkId;
+      });
+      if (!drink) return;
+
+      const idx = state.soldOutIds.indexOf(drinkId);
+      if (idx === -1) {
+        state.soldOutIds.push(drinkId);
+        showToast(drink.nome + " marcado como esgotado");
+      } else {
+        state.soldOutIds.splice(idx, 1);
+        showToast(drink.nome + " disponível novamente");
+      }
+
+      saveSoldOutIds(state.soldOutIds);
+      renderDrinks();
+    }
+
+    function bindEvents() {
+      // Alternar Modo Bartender
+      dom.bartenderToggleBtn.addEventListener("click", toggleBartenderMode);
+
+      // Recolher / expandir dica de organização
+      dom.prepTipToggleBtn.addEventListener("click", function () {
+        const isOpen = dom.prepTipContent.classList.toggle("open");
+        dom.prepTipToggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        dom.prepTipBtnLabel.textContent = isOpen
+          ? "Ocultar dica de organização"
+          : "Ver dica de organização";
+      });
+
+      // Delegação nos chips de filtro
+      dom.filterChips.addEventListener("click", function (event) {
+        const chip = event.target.closest("button[data-filter]");
+        if (!chip) return;
+        state.activeFilter = chip.getAttribute("data-filter");
+        renderFilterChips();
+        renderDrinks();
+      });
+
+      // Busca por texto
+      dom.searchInput.addEventListener("input", function (event) {
+        state.searchQuery = event.target.value;
+        dom.clearSearchBtn.classList.toggle(
+          "visible",
+          state.searchQuery.length > 0
+        );
+        renderDrinks();
+      });
+
+      // Limpar busca
+      dom.clearSearchBtn.addEventListener("click", function () {
+        state.searchQuery = "";
+        dom.searchInput.value = "";
+        dom.clearSearchBtn.classList.remove("visible");
+        dom.searchInput.focus();
+        renderDrinks();
+      });
+
+      // Resetar filtros no estado vazio
+      dom.resetFiltersBtn.addEventListener("click", function () {
+        state.activeFilter = "Todos";
+        state.searchQuery = "";
+        dom.searchInput.value = "";
+        dom.clearSearchBtn.classList.remove("visible");
+        renderFilterChips();
+        renderDrinks();
+      });
+
+      // Delegação nos cards (botão Esgotado ou abrir Modal)
+      dom.drinksGrid.addEventListener("click", function (event) {
+        const soldOutBtn = event.target.closest("button[data-toggle-soldout]");
+        if (soldOutBtn) {
+          event.stopPropagation();
+          toggleSoldOut(soldOutBtn.getAttribute("data-toggle-soldout"));
+          return;
+        }
+
+        const card = event.target.closest("article[data-drink-id]");
+        if (card) {
+          openDrinkModal(card.getAttribute("data-drink-id"));
+        }
+      });
+
+      // Acessibilidade por teclado nos cards
+      dom.drinksGrid.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const activeBtn = event.target.closest("button[data-toggle-soldout]");
+        if (activeBtn) return;
+
+        const card = event.target.closest("article[data-drink-id]");
+        if (card) {
+          event.preventDefault();
+          openDrinkModal(card.getAttribute("data-drink-id"));
+        }
+      });
+
+      // Fechamento do modal
+      dom.modalCloseTopBtn.addEventListener("click", closeDrinkModal);
+
+      dom.drinkModal.addEventListener("click", function (event) {
+        if (
+          event.target === dom.drinkModal ||
+          event.target.closest("[data-close-modal]")
+        ) {
+          closeDrinkModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && dom.drinkModal.classList.contains("open")) {
+          closeDrinkModal();
+        }
+      });
+    }
+
+    /* =========================================================================
+       INICIALIZAÇÃO
+       ========================================================================= */
+    function init() {
+      renderFilterChips();
+      renderDrinks();
+      bindEvents();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
